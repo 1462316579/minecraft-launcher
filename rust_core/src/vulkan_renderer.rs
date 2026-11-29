@@ -54,37 +54,41 @@ struct Vertex {
 }
 
 // 立方体顶点数据（6个面，每个面4个顶点，每个顶点5个f32）
+// tex_coord 使用 Minecraft 64x64 皮肤图集的“头部”区域（归一化到 0..1）：
+//   顶面 (8,0)-(16,8)   底面 (16,0)-(24,8)
+//   右脸 (0,8)-(8,16)   正脸 (8,8)-(16,16)   左脸 (16,8)-(24,16)   后脸 (24,8)-(32,16)
+// Vulkan 纹理坐标 (0,0) 位于图像左上角，因此 v 向下增大。
 const CUBE_VERTICES: [Vertex; 24] = [
-    // 前面 (z=+0.5)
-    Vertex { pos: [-0.5, -0.5,  0.5], tex_coord: [0.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [ 0.5, -0.5,  0.5], tex_coord: [1.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [ 0.5,  0.5,  0.5], tex_coord: [1.0, 0.0, 0.0, 0.0] },
-    Vertex { pos: [-0.5,  0.5,  0.5], tex_coord: [0.0, 0.0, 0.0, 0.0] },
-    // 右面 (x=+0.5)
-    Vertex { pos: [ 0.5, -0.5,  0.5], tex_coord: [0.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [ 0.5, -0.5, -0.5], tex_coord: [1.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [ 0.5,  0.5, -0.5], tex_coord: [1.0, 0.0, 0.0, 0.0] },
-    Vertex { pos: [ 0.5,  0.5,  0.5], tex_coord: [0.0, 0.0, 0.0, 0.0] },
-    // 后面 (z=-0.5)
-    Vertex { pos: [ 0.5, -0.5, -0.5], tex_coord: [0.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [-0.5, -0.5, -0.5], tex_coord: [1.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [-0.5,  0.5, -0.5], tex_coord: [1.0, 0.0, 0.0, 0.0] },
-    Vertex { pos: [ 0.5,  0.5, -0.5], tex_coord: [0.0, 0.0, 0.0, 0.0] },
-    // 左面 (x=-0.5)
-    Vertex { pos: [-0.5, -0.5, -0.5], tex_coord: [0.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [-0.5, -0.5,  0.5], tex_coord: [1.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [-0.5,  0.5,  0.5], tex_coord: [1.0, 0.0, 0.0, 0.0] },
-    Vertex { pos: [-0.5,  0.5, -0.5], tex_coord: [0.0, 0.0, 0.0, 0.0] },
-    // 顶面 (y=+0.5)
-    Vertex { pos: [-0.5,  0.5,  0.5], tex_coord: [0.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [ 0.5,  0.5,  0.5], tex_coord: [1.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [ 0.5,  0.5, -0.5], tex_coord: [1.0, 0.0, 0.0, 0.0] },
-    Vertex { pos: [-0.5,  0.5, -0.5], tex_coord: [0.0, 0.0, 0.0, 0.0] },
-    // 底面 (y=-0.5)
-    Vertex { pos: [-0.5, -0.5, -0.5], tex_coord: [0.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [ 0.5, -0.5, -0.5], tex_coord: [1.0, 1.0, 0.0, 0.0] },
-    Vertex { pos: [ 0.5, -0.5,  0.5], tex_coord: [1.0, 0.0, 0.0, 0.0] },
-    Vertex { pos: [-0.5, -0.5,  0.5], tex_coord: [0.0, 0.0, 0.0, 0.0] },
+    // 前面 (z=+0.5) —— 皮肤正脸 (8,8)-(16,16)
+    Vertex { pos: [-0.5, -0.5,  0.5], tex_coord: [0.125, 0.250, 0.0, 0.0] },
+    Vertex { pos: [ 0.5, -0.5,  0.5], tex_coord: [0.250, 0.250, 0.0, 0.0] },
+    Vertex { pos: [ 0.5,  0.5,  0.5], tex_coord: [0.250, 0.125, 0.0, 0.0] },
+    Vertex { pos: [-0.5,  0.5,  0.5], tex_coord: [0.125, 0.125, 0.0, 0.0] },
+    // 右面 (x=+0.5) —— 皮肤右脸 (0,8)-(8,16)，左边缘对应正脸方向
+    Vertex { pos: [ 0.5, -0.5,  0.5], tex_coord: [0.000, 0.250, 0.0, 0.0] },
+    Vertex { pos: [ 0.5, -0.5, -0.5], tex_coord: [0.125, 0.250, 0.0, 0.0] },
+    Vertex { pos: [ 0.5,  0.5, -0.5], tex_coord: [0.125, 0.125, 0.0, 0.0] },
+    Vertex { pos: [ 0.5,  0.5,  0.5], tex_coord: [0.000, 0.125, 0.0, 0.0] },
+    // 后面 (z=-0.5) —— 皮肤后脸 (24,8)-(32,16)
+    Vertex { pos: [ 0.5, -0.5, -0.5], tex_coord: [0.375, 0.250, 0.0, 0.0] },
+    Vertex { pos: [-0.5, -0.5, -0.5], tex_coord: [0.500, 0.250, 0.0, 0.0] },
+    Vertex { pos: [-0.5,  0.5, -0.5], tex_coord: [0.500, 0.125, 0.0, 0.0] },
+    Vertex { pos: [ 0.5,  0.5, -0.5], tex_coord: [0.375, 0.125, 0.0, 0.0] },
+    // 左面 (x=-0.5) —— 皮肤左脸 (16,8)-(24,16)，左边缘对应后脸方向
+    Vertex { pos: [-0.5, -0.5, -0.5], tex_coord: [0.250, 0.250, 0.0, 0.0] },
+    Vertex { pos: [-0.5, -0.5,  0.5], tex_coord: [0.375, 0.250, 0.0, 0.0] },
+    Vertex { pos: [-0.5,  0.5,  0.5], tex_coord: [0.375, 0.125, 0.0, 0.0] },
+    Vertex { pos: [-0.5,  0.5, -0.5], tex_coord: [0.250, 0.125, 0.0, 0.0] },
+    // 顶面 (y=+0.5) —— 皮肤头顶 (8,0)-(16,8)
+    Vertex { pos: [-0.5,  0.5,  0.5], tex_coord: [0.125, 0.125, 0.0, 0.0] },
+    Vertex { pos: [ 0.5,  0.5,  0.5], tex_coord: [0.250, 0.125, 0.0, 0.0] },
+    Vertex { pos: [ 0.5,  0.5, -0.5], tex_coord: [0.250, 0.000, 0.0, 0.0] },
+    Vertex { pos: [-0.5,  0.5, -0.5], tex_coord: [0.125, 0.000, 0.0, 0.0] },
+    // 底面 (y=-0.5) —— 皮肤头底 (16,0)-(24,8)
+    Vertex { pos: [-0.5, -0.5, -0.5], tex_coord: [0.250, 0.125, 0.0, 0.0] },
+    Vertex { pos: [ 0.5, -0.5, -0.5], tex_coord: [0.375, 0.125, 0.0, 0.0] },
+    Vertex { pos: [ 0.5, -0.5,  0.5], tex_coord: [0.375, 0.000, 0.0, 0.0] },
+    Vertex { pos: [-0.5, -0.5,  0.5], tex_coord: [0.250, 0.000, 0.0, 0.0] },
 ];
 
 // 索引数据（每个面2个三角形，共36个索引）
@@ -488,7 +492,12 @@ impl VulkanRenderer {
     /// 创建顶点缓冲
     fn create_vertex_buffer(&mut self) -> Result<(), String> {
         let device = self.device.as_ref().ok_or("Device not initialized")?;
-        let buffer_size = (std::mem::size_of::<Vertex>() * CUBE_VERTICES.len()) as u64;
+        // 管线使用 TRIANGLE_LIST，必须按索引把 24 个顶点展开为 36 个三角形顶点
+        let vertices: Vec<Vertex> = CUBE_INDICES
+            .iter()
+            .map(|&i| CUBE_VERTICES[i as usize])
+            .collect();
+        let buffer_size = (std::mem::size_of::<Vertex>() * vertices.len()) as u64;
 
         let buffer_create_info = vk::BufferCreateInfo::default()
             .size(buffer_size)
@@ -528,8 +537,8 @@ impl VulkanRenderer {
         unsafe {
             let data = device.map_memory(vertex_buffer_memory, 0, buffer_size, vk::MemoryMapFlags::empty())
                 .map_err(|e| format!("Failed to map memory: {:?}", e))?;
-            let slice = std::slice::from_raw_parts_mut(data as *mut Vertex, CUBE_VERTICES.len());
-            slice.copy_from_slice(&CUBE_VERTICES);
+            let slice = std::slice::from_raw_parts_mut(data as *mut Vertex, vertices.len());
+            slice.copy_from_slice(&vertices);
             device.unmap_memory(vertex_buffer_memory);
         }
 
@@ -540,7 +549,7 @@ impl VulkanRenderer {
     }
 
     /// 查找合适的内存类型
-    fn find_memory_type(&self, device: &Device, type_filter: u32, properties: vk::MemoryPropertyFlags) -> Result<u32, String> {
+    fn find_memory_type(&self, _device: &Device, type_filter: u32, properties: vk::MemoryPropertyFlags) -> Result<u32, String> {
         let instance = self.instance.as_ref().ok_or("Instance not initialized")?;
         let physical_device = self.physical_device.ok_or("No physical device")?;
 
@@ -734,8 +743,32 @@ impl VulkanRenderer {
         Ok(())
     }
 
+    /// 释放上一帧上传的纹理资源（render_frame 每次都会上传新纹理）
+    fn destroy_texture_resources(&mut self) {
+        let device = match self.device.as_ref() {
+            Some(d) => d,
+            None => return,
+        };
+        unsafe {
+            if let Some(sampler) = self.texture_sampler.take() {
+                device.destroy_sampler(sampler, None);
+            }
+            if let Some(view) = self.texture_image_view.take() {
+                device.destroy_image_view(view, None);
+            }
+            if let Some(image) = self.texture_image.take() {
+                device.destroy_image(image, None);
+            }
+            if let Some(memory) = self.texture_image_memory.take() {
+                device.free_memory(memory, None);
+            }
+        }
+    }
+
     /// 从 PNG 数据创建 Vulkan 纹理
     pub fn load_texture_from_png(&mut self, png_data: &[u8]) -> Result<(), String> {
+        // 先销毁上一次的纹理，否则每次渲染都会泄漏 image/memory/view/sampler
+        self.destroy_texture_resources();
         let device = self.device.as_ref().ok_or("Device not initialized")?;
 
         // 使用 stb_image 解码 PNG
@@ -747,7 +780,26 @@ impl VulkanRenderer {
 
         let img_width = img.width as u32;
         let img_height = img.height as u32;
-        let img_data = img.data; // RGBA 8-bit
+        // 纹理格式固定为 R8G8B8A8_UNORM，但 stb_image 可能返回 RGB / 灰度，统一转成 RGBA
+        let channels = img.depth;
+        if channels == 0 {
+            return Err("Invalid PNG with zero channels".to_string());
+        }
+        let img_data = if channels == 4 {
+            img.data
+        } else {
+            let mut rgba = Vec::with_capacity(img_width as usize * img_height as usize * 4);
+            for px in img.data.chunks_exact(channels) {
+                let (r, g, b, a) = match channels {
+                    3 => (px[0], px[1], px[2], 255u8),
+                    1 => (px[0], px[0], px[0], 255u8),
+                    2 => (px[0], px[0], px[0], px[1]),
+                    _ => return Err(format!("Unsupported PNG channel count: {}", channels)),
+                };
+                rgba.extend_from_slice(&[r, g, b, a]);
+            }
+            rgba
+        };
 
         // 创建暂存缓冲用于上传纹理数据
         let buffer_size = img_data.len() as u64;
@@ -843,6 +895,133 @@ impl VulkanRenderer {
 
         self.texture_image_memory = Some(texture_memory);
 
+        // 把暂存缓冲中的像素真正上传到纹理图像。
+        // 使用一次性命令缓冲，提交后等待队列空闲，再释放暂存资源。
+        {
+            let command_pool = self
+                .command_pool
+                .ok_or("Command pool not initialized")?;
+            let queue = self.queue.ok_or("Queue not initialized")?;
+            let upload_result = (|| -> Result<(), String> {
+                let upload_buffers = unsafe {
+                    device.allocate_command_buffers(
+                        &vk::CommandBufferAllocateInfo::default()
+                            .command_pool(command_pool)
+                            .level(vk::CommandBufferLevel::PRIMARY)
+                            .command_buffer_count(1),
+                    )
+                }
+                .map_err(|e| format!("Failed to allocate upload command buffer: {:?}", e))?;
+                let upload_buffer = upload_buffers[0];
+
+                let result = (|| -> Result<(), String> {
+                    unsafe {
+                        device.begin_command_buffer(
+                            upload_buffer,
+                            &vk::CommandBufferBeginInfo::default()
+                                .flags(vk::CommandBufferUsageFlags::ONE_TIME_SUBMIT),
+                        )
+                        .map_err(|e| format!("Failed to begin upload command buffer: {:?}", e))?;
+
+                        let to_transfer = vk::ImageMemoryBarrier::default()
+                            .old_layout(vk::ImageLayout::UNDEFINED)
+                            .new_layout(vk::ImageLayout::TRANSFER_DST_OPTIMAL)
+                            .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                            .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                            .image(texture_image)
+                            .subresource_range(vk::ImageSubresourceRange {
+                                aspect_mask: vk::ImageAspectFlags::COLOR,
+                                base_mip_level: 0,
+                                level_count: 1,
+                                base_array_layer: 0,
+                                layer_count: 1,
+                            })
+                            .src_access_mask(vk::AccessFlags::empty())
+                            .dst_access_mask(vk::AccessFlags::TRANSFER_WRITE);
+                        device.cmd_pipeline_barrier(
+                            upload_buffer,
+                            vk::PipelineStageFlags::TOP_OF_PIPE,
+                            vk::PipelineStageFlags::TRANSFER,
+                            vk::DependencyFlags::empty(),
+                            &[],
+                            &[],
+                            &[to_transfer],
+                        );
+
+                        device.cmd_copy_buffer_to_image(
+                            upload_buffer,
+                            staging_buffer,
+                            texture_image,
+                            vk::ImageLayout::TRANSFER_DST_OPTIMAL,
+                            &[vk::BufferImageCopy::default()
+                                .buffer_offset(0)
+                                .buffer_row_length(0)
+                                .buffer_image_height(0)
+                                .image_subresource(vk::ImageSubresourceLayers {
+                                    aspect_mask: vk::ImageAspectFlags::COLOR,
+                                    mip_level: 0,
+                                    base_array_layer: 0,
+                                    layer_count: 1,
+                                })
+                                .image_offset(vk::Offset3D { x: 0, y: 0, z: 0 })
+                                .image_extent(vk::Extent3D {
+                                    width: img_width,
+                                    height: img_height,
+                                    depth: 1,
+                                })],
+                        );
+
+                        let to_shader = vk::ImageMemoryBarrier::default()
+                            .old_layout(vk::ImageLayout::TRANSFER_DST_OPTIMAL)
+                            .new_layout(vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL)
+                            .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                            .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+                            .image(texture_image)
+                            .subresource_range(vk::ImageSubresourceRange {
+                                aspect_mask: vk::ImageAspectFlags::COLOR,
+                                base_mip_level: 0,
+                                level_count: 1,
+                                base_array_layer: 0,
+                                layer_count: 1,
+                            })
+                            .src_access_mask(vk::AccessFlags::TRANSFER_WRITE)
+                            .dst_access_mask(vk::AccessFlags::SHADER_READ);
+                        device.cmd_pipeline_barrier(
+                            upload_buffer,
+                            vk::PipelineStageFlags::TRANSFER,
+                            vk::PipelineStageFlags::FRAGMENT_SHADER,
+                            vk::DependencyFlags::empty(),
+                            &[],
+                            &[],
+                            &[to_shader],
+                        );
+
+                        device
+                            .end_command_buffer(upload_buffer)
+                            .map_err(|e| format!("Failed to end upload command buffer: {:?}", e))?;
+
+                        device
+                            .queue_submit(
+                                queue,
+                                &[vk::SubmitInfo::default().command_buffers(&[upload_buffer])],
+                                vk::Fence::null(),
+                            )
+                            .map_err(|e| format!("Failed to submit texture upload: {:?}", e))?;
+                        device
+                            .queue_wait_idle(queue)
+                            .map_err(|e| format!("Failed to wait for texture upload: {:?}", e))?;
+                    }
+                    Ok(())
+                })();
+
+                unsafe {
+                    device.free_command_buffers(command_pool, &[upload_buffer]);
+                }
+                result
+            })();
+            upload_result?;
+        }
+
         // 创建纹理图像视图
         let texture_view_create_info = vk::ImageViewCreateInfo::default()
             .image(texture_image)
@@ -921,6 +1100,20 @@ impl VulkanRenderer {
             return Err("Vulkan renderer not initialized".to_string());
         }
 
+        // 必须先等待上一帧完成，再销毁/重建纹理资源，否则会释放仍被 GPU 使用的对象
+        {
+            let device = self.device.as_ref().ok_or("Device not initialized")?;
+            let in_flight_fence = self.in_flight_fence.ok_or("Fence not initialized")?;
+            unsafe {
+                device
+                    .wait_for_fences(&[in_flight_fence], true, u64::MAX)
+                    .map_err(|e| format!("Failed to wait for fences: {:?}", e))?;
+                device
+                    .reset_fences(&[in_flight_fence])
+                    .map_err(|e| format!("Failed to reset fences: {:?}", e))?;
+            }
+        }
+
         // 如果有皮肤数据，先上传纹理（需要可变借用 self）
         if !skin_data.is_empty() {
             self.load_texture_from_png(skin_data)?;
@@ -938,18 +1131,6 @@ impl VulkanRenderer {
         let descriptor_set = self.descriptor_set.ok_or("Descriptor set not initialized")?;
         let command_buffer = self.command_buffer.ok_or("Command buffer not initialized")?;
         let in_flight_fence = self.in_flight_fence.ok_or("Fence not initialized")?;
-
-        // 等待之前的帧完成
-        unsafe {
-            device.wait_for_fences(&[in_flight_fence], true, u64::MAX)
-                .map_err(|e| format!("Failed to wait for fences: {:?}", e))?;
-        }
-
-        // 重置栅栏
-        unsafe {
-            device.reset_fences(&[in_flight_fence])
-                .map_err(|e| format!("Failed to reset fences: {:?}", e))?;
-        }
 
         // 开始记录命令缓冲
         unsafe {
@@ -1029,7 +1210,7 @@ impl VulkanRenderer {
                 &[vertex_buffer],
                 &[0],
             );
-            device.cmd_draw(command_buffer, CUBE_VERTICES.len() as u32, 1, 0, 0);
+            device.cmd_draw(command_buffer, CUBE_INDICES.len() as u32, 1, 0, 0);
         }
 
         // 结束渲染 pass
@@ -1395,6 +1576,10 @@ pub extern "C" fn vulkan_renderer_render_frame(
     out_len: c_int,
 ) -> c_int {
     if renderer.is_null() || skin_data.is_null() || out_data.is_null() {
+        return -1;
+    }
+    if width <= 0 || height <= 0 || skin_len <= 0 || out_len < width * height * 4 {
+        set_last_error("无效的渲染参数或输出缓冲区过小".to_string());
         return -1;
     }
 

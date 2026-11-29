@@ -1,9 +1,8 @@
-// This is a basic Flutter widget test.
+// Basic smoke tests for the launcher shell.
 //
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// The Rust bridge is initialized asynchronously and depends on platform
+// channels, so these tests only assert on widgets that are always present
+// instead of on runtime status text.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,8 +10,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/main.dart';
 
 void main() {
-  testWidgets('Launcher smoke test', (WidgetTester tester) async {
+  testWidgets('Launcher shell builds successfully',
+      (WidgetTester tester) async {
     await tester.pumpWidget(const McLauncherApp());
-    expect(find.text('Minecraft Java 启动器'), findsOneWidget);
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.title, 'Minecraft Launcher');
+    expect(app.debugShowCheckedModeBanner, isFalse);
+    expect(find.byType(Scaffold), findsOneWidget);
   });
 }

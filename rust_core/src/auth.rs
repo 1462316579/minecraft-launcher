@@ -13,8 +13,8 @@ pub struct AuthResponse {
 /// 使用 Microsoft 代码登录（简化：直接通过用户名/密码或已有 token）
 /// 实际生产中应使用 OAuth2 设备码流程
 pub async fn microsoft_login(
-    email: &str,
-    password: &str,
+    _email: &str,
+    _password: &str,
 ) -> Result<AuthResponse, String> {
     // 注意：Microsoft 已不再支持直接用户名密码登录，
     // 这里仅作为框架占位，实际需接 OAuth2 设备码或 WebView 登录
